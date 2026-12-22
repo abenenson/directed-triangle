@@ -1,0 +1,13 @@
+The numerical tables adapt certificate data from the work of Wu and Peng,
+Directed triangles at minimum outdegree 0.33793n
+https://github.com/zxcipo753/caccetta-haggkvist-farkas-bound-033793
+a5dce16ae724712e7fb01d1358c1cdc8ddffc559
+
+Original data attribution
+hhmm-umr, Triangle bounds for the Caccetta-Häggkvist conjecture
+https://doi.org/10.5281/zenodo.24853002
+https://github.com/hhmm-umr/caccetta-haggkvist-triangle-bounds
+b6c3ac94aafaadfe1aec2898c916d9cb6597b32f
+
+The adapted data use new coefficients, nested predictors, and sums over
+orders of the first five positions. See DATA-LICENSE for Apache 2.0.
