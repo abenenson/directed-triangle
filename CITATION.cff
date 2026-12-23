@@ -8,6 +8,11 @@ authors:
   - family-names: Benenson
     given-names: Adam
     orcid: "https://orcid.org/0009-0004-9410-929X"
+doi: "10.5281/zenodo.25572392"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25572391"
+    description: "All versions of the Lean formalization"
 license: Apache-2.0
 repository-code: "https://github.com/abenenson/directed-triangle"
 keywords:
@@ -19,6 +24,8 @@ keywords:
   - flag algebras
 preferred-citation:
   type: unpublished
+  doi: "10.5281/zenodo.25572803"
+  url: "https://github.com/abenenson/directed-triangle/releases/tag/v1.0.0"
   title: "A six-draw bound for directed triangles"
   authors:
     - family-names: Benenson

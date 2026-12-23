@@ -9,7 +9,7 @@ allowed. The conjectured bound is one third. For comparison, the preprint
 [Weighted missing pairs and directed triangles](https://github.com/ZDMW5147/weighted-missing-pairs/tree/ded61d577c5a43492303aa4a4e542c11800e570d)
 reports a strict bound of 0.3377.
 
-[Paper (PDF)](paper/directed-triangle.pdf) · [TeX source](paper/directed-triangle.tex) · [Proof guide](NOTE.md) · [Citation](CITATION.cff)
+[Paper (PDF)](paper/directed-triangle.pdf) · [TeX source](paper/directed-triangle.tex) · [Proof guide](NOTE.md) · [Citation](CITATION.cff) · [Preprint DOI](https://doi.org/10.5281/zenodo.25572803) · [Software DOI](https://doi.org/10.5281/zenodo.25572392)
 
 ## Weighted missing pairs
 
