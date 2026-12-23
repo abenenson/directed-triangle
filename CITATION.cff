@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "Please cite the manuscript when using this formalization."
+title: "A six-draw bound for directed triangles (Lean formalization)"
+type: software
+version: "1.0.0"
+date-released: "2026-12-23"
+authors:
+  - family-names: Benenson
+    given-names: Adam
+    orcid: "https://orcid.org/0009-0004-9410-929X"
+license: Apache-2.0
+repository-code: "https://github.com/abenenson/directed-triangle"
+keywords:
+  - Lean 4
+  - formal verification
+  - extremal graph theory
+  - directed triangles
+  - Caccetta-Häggkvist conjecture
+  - flag algebras
+preferred-citation:
+  type: unpublished
+  title: "A six-draw bound for directed triangles"
+  authors:
+    - family-names: Benenson
+      given-names: Adam
+      orcid: "https://orcid.org/0009-0004-9410-929X"
+  year: 2026

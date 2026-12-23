@@ -1,0 +1,1102 @@
+% =============================================================================
+% Standalone article preamble.
+% Compatible with BOTH tectonic (XeTeX) and arXiv pdflatex.
+% Load order matters: amsmath + amsthm MUST precede newtxmath.
+% =============================================================================
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.05in,top=1.0in,bottom=1.05in,headheight=22pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm}
+\usepackage[tt=false,type1=true]{libertine}
+\usepackage[varqu]{zi4}% Inconsolata monospace, as ACM acmart pairs it with Libertine
+\usepackage[libertine]{newtxmath}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage[tableposition=top,font=small,labelfont=bf,skip=0.45\baselineskip]{caption}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{needspace}
+\usepackage{fancyhdr}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,decorations.pathreplacing,fit}
+
+% --- Editorial Palette (restrained, print-safe, colorblind-safe) ---
+\definecolor{ink}{HTML}{1B2430}
+\definecolor{accent}{HTML}{0E4D64}
+\definecolor{warm}{HTML}{914216}
+\definecolor{slate}{HTML}{475569}
+\definecolor{softbg}{HTML}{F5F7FA}
+\definecolor{rulegray}{HTML}{CBD5E1}
+
+\usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent]{hyperref}
+\urlstyle{same}% bibliography URLs in the text font (LIPIcs style); the title footnote sets \urlstyle{tt} locally
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+
+% --- Section & Subsection Hierarchy ---
+\titleformat{\section}{\large\bfseries\color{ink}}{\thesection}{0.75em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{ink}}{\thesubsection}{0.65em}{}
+\titleformat{\subsubsection}[runin]{\normalsize\bfseries\color{ink}}{\thesubsubsection}{0.5em}{}[.]
+% Space above sections, subsections and paragraphs follows a 3 to 2 to 1 ratio.
+\titlespacing*{\section}{0pt}{1.35\baselineskip plus 0.25\baselineskip minus 0.1\baselineskip}{0.45\baselineskip}
+\titlespacing*{\subsection}{0pt}{0.9\baselineskip plus 0.2\baselineskip minus 0.1\baselineskip}{0.315\baselineskip}
+\titleformat{\paragraph}[runin]{\normalfont\normalsize\bfseries}{\theparagraph}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{0.45\baselineskip plus 0.15\baselineskip minus 0.1\baselineskip}{0.6em}
+% Floats are set once, so text around a figure or table is spaced like a subsection
+\setlength{\textfloatsep}{0.9\baselineskip plus 0.2\baselineskip minus 0.2\baselineskip}
+\setlength{\intextsep}{0.9\baselineskip plus 0.2\baselineskip minus 0.2\baselineskip}
+\setlength{\floatsep}{0.9\baselineskip plus 0.2\baselineskip minus 0.2\baselineskip}
+
+% --- Running Headers (plain page 1, clean subtle rule thereafter) ---
+% Define \Title and \ShortTitle before \begin{document}. Set pdftitle
+% separately to the full title as plain text without any line breaks.
+\title{\mdseries\color{ink}\Title}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[L]{\footnotesize\color{slate}\textsc{\ShortTitle}}
+\fancyhead[R]{}% single-sided preprint: no repeated author name
+\fancyfoot[C]{\footnotesize\color{slate}\thepage}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \fancyfoot[C]{\footnotesize\color{slate}\thepage}%
+}
+
+% --- Theorem Environments ---
+\newtheoremstyle{stierthm}{0.45\baselineskip plus 0.1\baselineskip minus 0.05\baselineskip}{0.45\baselineskip plus 0.1\baselineskip minus 0.05\baselineskip}{\itshape}{}{\bfseries\color{ink}}{.}{0.55em}{%
+  \thmname{#1}\thmnumber{ #2}\thmnote{ \normalfont\textmd{(#3)}}}
+\newtheoremstyle{stierdef}{0.45\baselineskip plus 0.1\baselineskip minus 0.05\baselineskip}{0.45\baselineskip plus 0.1\baselineskip minus 0.05\baselineskip}{\normalfont}{}{\bfseries\color{ink}}{.}{0.55em}{%
+  \thmname{#1}\thmnumber{ #2}\thmnote{ \normalfont\textmd{(#3)}}}
+
+\theoremstyle{stierthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+% Allow a page break before a theorem statement and keep its lines together.
+\usepackage{etoolbox}
+\makeatletter
+\newcommand{\keepstatement}{\interlinepenalty=10000 \clubpenalty=10000 \widowpenalty=10000 \predisplaypenalty=10000 \postdisplaypenalty=10000 \@itempenalty=10000 \@beginparpenalty=10000 }
+\makeatother
+\AtBeginEnvironment{theorem}{\keepstatement}\AtBeginEnvironment{proposition}{\keepstatement}\AtBeginEnvironment{lemma}{\keepstatement}\AtBeginEnvironment{corollary}{\keepstatement}\AtBeginEnvironment{definition}{\keepstatement}
+\theoremstyle{stierdef}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+% --- Clean Abstract Framing ---
+\renewenvironment{abstract}{%
+  \begin{center}\begin{minipage}{0.92\linewidth}%
+  {\color{rulegray}\hrule height 0.5pt}\vspace{0.75em}%
+  \small\noindent\textbf{\color{ink}Abstract.}\hspace{0.4em}\ignorespaces
+}{%
+  \par\vspace{0.75em}{\color{rulegray}\hrule height 0.5pt}%
+  \end{minipage}\end{center}\vspace{0.6em}%
+}
+
+% --- List Spacing ---
+\setlist{itemsep=0.3em,topsep=0.45em,parsep=0pt}
+
+% --- Collapse adjoining vertical spaces (single-column article) ---
+\makeatletter
+\newif\ifstierhere
+% A deferred top float replaces the discarded space above the first head.
+% Mark the heading at its end so a break just before its first line
+% cannot strand the mark. Of the two displayed heading levels, only
+% sections have the 0.45 trailing edge. Split a copy at the first
+% possible break to inspect just the first unbreakable text block.
+\newmarks\stiersection
+\newcommand{\stiermark}{%
+  \ifdim\@tempskipb=0.45\baselineskip
+    \marks\stiersection{\the\dimexpr1.35\stierpitch\relax}\nobreak
+  \fi}
+\newcommand{\stiertopsep}{%
+  \begingroup
+    \vbadness=\@M \vfuzz=\maxdimen
+    \setbox\z@=\copy\@outputbox
+    \setbox\tw@=\vsplit\z@ to\z@
+    % An initial colour special can create a break before topskip.
+    \ifdim\wd\tw@=\z@ \setbox\tw@=\vsplit\z@ to\z@ \fi
+    \edef\stierfirst{\splitfirstmarks\stiersection}%
+    \ifx\stierfirst\@empty\else
+      \ifdim\stierfirst>\textfloatsep\textfloatsep=\stierfirst\relax\fi
+    \fi
+    \vskip\textfloatsep
+  \endgroup}
+\newskip\stierafter
+\newdimen\stierpitch
+% A keep penalty or a deferred float can leave a penalty after the skip.
+% Re-expose the same glue without changing either the penalty or the total.
+\newskip\stierprior
+\newcommand{\stiersave}{\stierprior=\z@skip\ifvmode\stierprior=\lastskip\fi}
+\newcommand{\stierrestore}{%
+  \ifdim\stierprior>\z@\vskip-\stierprior\vskip\stierprior\fi}
+\newcommand{\stierpatcherror}{%
+  \PackageError{stier}{Incompatible spacing commands}{Check LaTeX and titlesec versions}}
+% Keep the natural width of structural skips even on pages with tight displays.
+\newcommand{\stiergap}[1]{\addvspace{\dimexpr#1\relax}}
+% A label's write can hide the preceding skip in titlesec's no-break path.
+\newcommand{\stierheadspace}[1]{%
+  \ifdim\lastskip=\z@
+    \nobreak\vskip-\stierafter\vskip\stierafter
+  \fi
+  \stiergap{#1}}
+% Use the statement edge for a display ending a block. Leave displays
+% within running text alone. Compare the full glue including its elasticity.
+\newcommand{\stierdisplayedge}{%
+  \ifvmode
+    \begingroup
+    \edef\stierlast{\the\lastskip}\edef\stierbelow{\the\belowdisplayskip}%
+    \ifx\stierlast\stierbelow
+      \vskip-\lastskip\vskip0.45\baselineskip
+    \fi
+    \endgroup
+  \fi}
+\newcommand{\stiercollapse}{%
+  % Use the body pitch even when the bibliography starts with small type.
+  \stierpitch=\baselineskip
+  \textfloatsep=\dimexpr\textfloatsep\relax
+  \floatsep=\dimexpr\floatsep\relax
+  \patchcmd{\ttls@section}{1.35\baselineskip}{1.35\stierpitch}{}{\stierpatcherror}%
+  \let\ttl@titlespace\stierheadspace
+  \pretocmd{\ttl@straight@ii}{\stierdisplayedge}{}{\stierpatcherror}%
+  \patchcmd{\ttl@straight@ii}{\addvspace}{\stiergap}{}{\stierpatcherror}%
+  \patchcmd{\@cflt}{\vskip\textfloatsep}{\stiertopsep}{}{\stierpatcherror}%
+  \patchcmd{\ttl@straight@ii}{\vspace}
+    {\stiermark\global\stierafter\@tempskipb\addvspace}{}{\stierpatcherror}%
+  % Only a successful in-text placement has two local edges. For a float
+  % between paragraphs, emit the lower edge after the output routine's
+  % penalty so the next block can see it. Deferred floats keep the kernel
+  % textfloatsep and floatsep. Mid-paragraph insertions stay in the line list.
+  \patchcmd{\@addtocurcol}{\vskip\intextsep\box}
+    {\stiergap{\intextsep}\box}{}{\stierpatcherror}%
+  \patchcmd{\@addtocurcol}
+    {\vskip\intextsep\ifnum\outputpenalty<-\@Mii\vskip-\parskip\fi}
+    {\ifnum\outputpenalty<-\@Mii\global\stierheretrue\else\vskip\intextsep\fi}
+    {}{\stierpatcherror}%
+  \pretocmd{\@no@pgbk}{\stiersave}{}{\stierpatcherror}%
+  \apptocmd{\@no@pgbk}{\stierrestore}{}{\stierpatcherror}%
+  \patchcmd{\end@float}{\@endfloatbox}{\@endfloatbox\stiersave}{}{\stierpatcherror}%
+  \apptocmd{\end@float}
+    {\ifstierhere\global\stierherefalse\stiergap{\intextsep}\else\stierrestore\fi}{}{\stierpatcherror}%
+  \@ifpackageloaded{longtable}{%
+    \LTpre=\intextsep \LTpost=\intextsep
+    \patchcmd{\LT@start}{\penalty\z@\vskip\LTpre}
+      {\addpenalty\z@\stiergap{\LTpre}}{}{\stierpatcherror}}{}%
+  % amsthm already uses addvspace at both ends of its lists.
+  \pretocmd{\@trivlist}{\stierdisplayedge}{}{\stierpatcherror}%
+  \pretocmd{\@endparenv}{\stierdisplayedge}{}{\stierpatcherror}%
+  \def\adjust@parskip@nobreak{\stierheadspace{\@topsep}}%
+  \patchcmd{\endabstract}{\vspace{0.6em}}{\addvspace{0.6em}}{}{\stierpatcherror}}
+\AtBeginDocument{\stiercollapse}
+% Keep the proof label and QED machinery. A leading claim shares the label.
+% Keep short in-proof tables with their introduction and conclusion.
+\newcommand{\stierproofhead}{%
+  \stierdisplayedge
+  \begingroup
+    \belowdisplayskip=\belowdisplayshortskip
+    \stierdisplayedge
+  \endgroup
+  \stiergap{0.45\stierpitch}}
+\newcommand{\stiertablepenalty}{}
+\let\stiersmallskip\smallskip
+\AtBeginEnvironment{proof}{%
+  \def\@nbitem{\stierheadspace{\@topsep}}%
+  \def\stiertablepenalty{\addpenalty\@M}%
+  \partopsep\z@skip
+  \let\stierlist\trivlist
+  \def\trivlist{\topsep=0.45\baselineskip\let\trivlist\stierlist\trivlist}%
+  % A bold label opening a proof paragraph is a run-in head.
+  \let\stierenddisplay\]%
+  \protected\def\]{\stierenddisplay\@ifnextchar\textbf{\par\stierproofhead\noindent}{}}%
+  \let\stierbold\textbf
+  \protected\def\textbf{%
+    \ifvmode\if@inlabel\else
+      \stierproofhead%
+    \fi\fi\stierbold}%
+  \def\smallskip{\if@inlabel\else
+    \ifvmode\stierproofhead\else\stiersmallskip\fi
+  \fi}}
+% Body center blocks use float spacing without a list or a trailing lineskip.
+\AfterEndEnvironment{abstract}{%
+  \renewenvironment{center}{\par\stiertablepenalty\if@nobreak\stierheadspace{\intextsep}\else\stiergap{\intextsep}\fi
+    \centering\ignorespaces}
+    {\par\nointerlineskip\stiertablepenalty\stiergap{\intextsep}}}
+\makeatother
+
+\newcommand{\Title}{A six-draw bound for directed triangles}
+\newcommand{\ShortTitle}{Directed triangles and minimum outdegree}
+\hypersetup{pdftitle={A six-draw bound for directed triangles},pdfauthor={Adam Benenson},pdflang={en}}
+\author{Adam Benenson\thanks{\raggedright\urlstyle{tt}\href{mailto:adam@adambenenson.com}{adam@adambenenson.com} \textperiodcentered{} Lean~4: \url{https://github.com/abenenson/directed-triangle}, v1.0.0.}}
+\date{December 2026}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\tr}{\mathsf T}
+\newcommand{\lean}[1]{\texttt{#1}}
+\clubpenalty=10000
+\widowpenalty=10000
+\begin{document}
+\maketitle
+\begin{abstract}
+Among finite nonempty oriented graphs without directed triangles, the supremum of minimum outdegree divided by order is strictly below \(0.337498997\). The conjectured value is one third, and a recent preprint gives \(0.3377\) as a strict upper bound. We argue from a smallest weighted counterexample using two inequalities on six independent draws. The density inequality bounds the mass of nonadjacent pairs from below in smaller graphs. The regular inequality uses that estimate inside a neighborhood chosen after five draws. Given the first four draws, the last two supply independent predictions. The sixth also tests the neighborhood chosen at the fifth. Counting nonadjacent pairs of positions in the density inequality gives a separate result for arbitrary nonnegative vertex weights. If all out-weights are at least \(k>0\), the mass of ordered missing pairs of distinct vertices exceeds \(2.642083k^2\). Lean~4 verifies the bounds, including coverage of all possible samples and the integer comparisons for each score.
+\end{abstract}
+
+\section{Introduction}
+
+How many successors can every vertex have before some three vertices form a directed cycle?
+For \(k\ge1\), arrange \(3k+1\) vertices on a circle and let each point to the next \(k\) vertices clockwise.
+Three steps cover at most \(3k\) places, so they cannot close a cycle.
+The ratio \(k/(3k+1)\) approaches one third.
+
+An oriented graph has no loops and at most one arc between any two vertices.
+We forbid directed cycles of length three but allow transitive triangles.
+For minimum outdegree \(\delta^+(G)\), define
+\[
+  c_*=\sup_G\frac{\delta^+(G)}{|V(G)|},
+\]
+where \(G\) runs over all finite nonempty oriented graphs without a directed triangle.
+The triangle case of the Caccetta--H\"aggkvist conjecture~\cite{CH} predicts that minimum outdegree at least \(n/3\) forces a directed triangle on \(n\) vertices.
+
+\begin{theorem}\label{main}
+One inequality on six draws gives \(c_*<0.33789898\). Two such inequalities give
+\[
+                         c_*<0.337498997 .
+\]
+\end{theorem}
+
+Hladk\'y, Kr\'al' and Norin~\cite{HKN} proved the threshold \(0.3465n\). Wu and Peng~\cite{WP} obtain \(c_*<0.33793\). A preprint~\cite{Z} reports \(c_*<0.3377\). Our bound leaves about \(0.00417\) to one third.
+
+At every order, a common out-weight floor \(k>0\) forces the mass of ordered missing pairs of distinct vertices above \(2.642083k^2\). The corresponding coefficients in~\cite{WP} and~\cite{Z} are about \(1.95919\) and exactly \(2.5\). The circle examples set a ceiling of three.
+
+A strict inequality at every finite order could lose its strictness in the supremum.
+We exclude a counterexample at a fixed degree fraction slightly below each endpoint.
+The two working fractions are
+\begin{equation}\label{degrees}
+ d_1=0.337898979999,\qquad d_2=0.337498996999 .
+\end{equation}
+We use these exact rationals as working values. We do not claim that the printed endpoints are optimal for the scores. The second proof does not use the first bound.
+
+\subsection{What six draws can measure}
+
+Choose six vertices independently with replacement. Their arcs give an oriented graph on the six positions, even when some positions have the same image.
+A score assigns a real number to this labelled graph. We seek a score with two properties.
+Each hypothetical failure must yield a weighted graph on which the score has nonnegative expectation. We change the graph as well as the weights, adding a source and chains for the density score and trimming arcs between copies for the regular scores.
+Yet on every possible sample, its average over all orders of the positions must be negative.
+The two averages are incompatible because the six draws have the same joint law after any permutation.
+
+The difficulty is to measure a useful local constraint with so few draws.
+For example, fix a vertex \(v\) and let \(U\) be its successors. Write \(t\) for a lower bound on the probability mass of the successors of any vertex.
+Where can a vertex of \(U\) send its arcs? No arc can go to a predecessor of \(v\).
+If the remaining region outside \(U\) has mass \(s<t\), then each vertex in \(U\) must send mass at least \(t-s\) back into \(U\).
+A lower bound on the mass of missing pairs of distinct vertices turns this forced internal degree into a lower bound on the probability that two fresh draws both land in \(U\) with no arc between them. This sampled event also includes ties.
+
+Two fresh draws leave four positions to define \(U\).
+We would like to choose the set after seeing a fifth vertex.
+We can do so if all the choices fit inside one set already specified by the four roots.
+The missing-pair probability for that fixed outer set bounds the square of every positive deficit \(t-s\) for the smaller sets.
+We average the deficits with weights predicted from the fifth position.
+Completing a square then requires the square of the conditional mean prediction. The fifth and sixth predictions are independent given the four roots, so their product estimates this square.
+The sixth position also measures the outside mass for the choice made at the fifth.
+Section~\ref{prediction} gives the resulting inequality.
+
+\subsection{Where the missing pairs come from}
+
+The two proofs differ in the strength of the local estimate. For a weighted graph write \(k\) for a positive lower bound on all out-weights and \(h\) for the mass of ordered missing pairs of distinct vertices.
+The estimate takes the form \(k^2\le\alpha h\). A smaller \(\alpha\) forces more missing pairs.
+Applying the method of Wu and Peng~\cite{WP} below the critical order at \(d_1\) gives \(\alpha=0.51036\) for our first proof.
+The second uses a separate density calculation to reach \(\alpha=0.379\) on the graphs where we need it.
+
+There is also a comparison valid at every order. Wu and Peng~\cite{WP} prove \(h\ge(66207/33793)k^2\) for positive weights. The preprint~\cite{Z} uses two vertex measures to obtain \(h\ge(5/2)k^2\) for nonnegative weights. Deleting vertices of weight zero preserves the floor on the positive support and leaves \(h\) unchanged. Theorem~\ref{weighted} raises the coefficient above \(2.642083\). On the circle with unit weights \(h=(3k+1)k\), so three is the most one could hope for.
+
+To see why smaller orders matter, consider the induction behind the two scores. Suppose that a weighted graph of least possible order \(m\) meets the proposed degree fraction. We already control the minimum out-weight of every graph on fewer than \(m\) vertices, including graphs with all arcs reversed.
+We first derive the estimate for \(h\) entirely within this smaller range.
+Only then do we test the purported example of order \(m\).
+Both steps enlarge graphs to arrange convenient sampling laws. They preserve different information.
+In the density calculation the enlarged graph must retain a small probability of drawing a pair with neither arc.
+At the final step we can afford to delete arcs, and doing so makes all out-weights equal.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,
+box/.style={rounded corners=2pt,draw=rulegray,fill=softbg,minimum height=0.8cm,align=center},
+flow/.style={-{Stealth[length=4pt]},line width=.7pt,draw=accent}]
+\node[box,minimum width=3.6cm] (small) at (0,0) {Order below \(m\)\\degree bound \(d_2\)};
+\node[box,minimum width=3.6cm] (min) at (0,-1.9) {Order \(m\)\\minimal example};
+\node[box,minimum width=3.8cm] (chain) at (5.55,0) {Source and chains\\floor \(0.18198\)};
+\node[box,minimum width=3.8cm] (trim) at (5.55,-1.9) {Trimmed copies\\exact degree \(d_2\)};
+\node[box,minimum width=3.55cm,draw=accent] (density) at (10.65,0) {Density score\\all subsets};
+\node[box,minimum width=3.55cm,draw=warm] (regular) at (10.65,-1.9) {Regular score\\{\footnotesize common root per inner family}};
+\draw[flow] (small)--node[above,font=\footnotesize]{\(\alpha=0.512\)} (chain);
+\draw[flow] (min)--(trim);
+\draw[flow] (chain)--(density);
+\draw[flow] (trim)--(regular);
+\draw[flow,draw=warm] (density)--node[right,text=warm,font=\footnotesize]{\(\alpha=0.379\)}(regular);
+\end{tikzpicture}
+\caption{The proof at \(d_2\). The upper row rules out failure of the missing-pair estimate below order \(m\), giving the coefficient for the lower row. In the regular score a common root lets each inner family use the quadratic test.}
+\label{fig:scope}
+\end{figure}
+
+Sections~\ref{critical} and~\ref{neighborhoods} establish the smaller-order estimates and their transfer to regular graphs.
+Sections~\ref{prediction} and~\ref{density} explain the predictor and the density calculation in Figure~\ref{fig:scope}.
+Section~\ref{scores} assembles the three scores, and Section~\ref{verification} identifies the formal statements.
+
+\Needspace{5\baselineskip}% Keep the destination with the heading after the diagram.
+\subsection{Related work}
+
+Shen~\cite{Sh} proved the threshold \((3-\sqrt7)n\) by counting. Chudnovsky, Seymour and Sullivan~\cite{CSS} showed that the graph can be made acyclic by deleting at most as many arcs as there are unordered missing pairs. Hamburger, Haxell and Kostochka~\cite{HHK} combined this feedback arc set bound with local counting to reach \(0.35312n\).
+
+The conditional squares in Section~\ref{scores} follow the flag algebra method of Razborov~\cite{R}.
+Hladk\'y, Kr\'al' and Norin~\cite{HKN} used flags to reach \(0.3465n\). Their concluding remarks report a six-vertex calculation of \(0.3388\) by de Joannis de Verclos, Sereni and Volec.
+Xiang~\cite{X} gives six-vertex certificates using feedback arc set estimates.
+Umaru~\cite{U} developed the six-position system used here, with exact certificates reaching \(0.33823\).
+
+With unit weights \(h=n(n-1)-2|E|\), so a bound on \(h\) in terms of minimum outdegree also bounds average outdegree. Sullivan~\cite{Sul} studied this tradeoff.
+An alternative to the feedback arc set estimate is to minimize the weighted mass of missing pairs. Correia~\cite{Co} uses Farkas duality to obtain a weighted inequality in a proof at \(0.33837\).
+Our data adapt Wu and Peng's certificates~\cite{WP}, which build on Umaru's. We retain their multipliers from a weighted minimum. Their witnessed intersection test corresponds to a single generator in Section~\ref{neighborhoods}. Several generators allow a union, and nesting lets the fifth draw choose which smaller set to test. The density calculation uses a separate degree floor of \(0.18198\).
+
+Burbulla~\cite{Bu} reports a Lean proof at \(0.3395\). Uyar~\cite{Uy} proves the all-orders threshold \(1453/4292\) in Lean with six-vertex flags. His separate obstruction calculation uses Python and concerns his particular system of constraints. Umaru's guide distinguishes the five-vertex Lean theorem from the numerical verification on six vertices. The C96 recheck~\cite{C96} verifies selected certificate conditions in Lean and leaves the exhaustive score comparison to an external verifier. Here the kernel checks that comparison too, starting from the finite graph definitions. Neither proof assumes any of the cited numerical bounds.
+
+\section{Bounds below the critical order}\label{critical}
+
+Fix \(d=d_1\) or \(d_2\). Suppose a graph admits nonnegative real vertex weights of total one with all out-weights at least \(d\). The uniform law gives this condition whenever the minimum outdegree fraction is at least \(d\).
+Among all graphs with such a law, take one of least order \(m\) and call it \(G_*\).
+Every vertex of \(G_*\) has a predecessor. Indeed, deleting a vertex with none preserves all remaining out-weights. Its successors have mass at least \(d>0\), so one can normalize the remaining weights and contradict minimality.
+
+For any of our graphs with arc matrix \(A\), let \(O_i,I_i,Z_i\) denote the successors, predecessors and distinct nonneighbors of \(i\), respectively. Write \(x(S)=\sum_{j\in S}x_j\).
+Put
+\[
+ B=J-I-A-A^\tr,\qquad D_i=(Ax)_i=x(O_i),\qquad
+ z_i=(Bx)_i=x(Z_i),\qquad h=x^\tr Bx ,
+\]
+where \(J\) is the all-ones matrix and \(I\) the identity.
+Consider a nonempty graph of order below \(m\) with nonnegative weights of total \(M\).
+Given \(D_i\ge k\) for every \(i\), we seek coefficients \(b,\alpha\) such that
+\begin{equation}\label{small}
+                 k\le bM,\qquad k^2\le\alpha h\quad(k>0).
+\end{equation}
+Here the first inequality holds for every \(b\ge d\), directly by minimality after normalization when \(M>0\). For \(M=0\) it is immediate. We next establish the second inequality for a first range of \(\alpha\), and improve it in Section~\ref{density}.
+
+\subsection{Minimizing the missing mass}
+
+Suppose the second inequality of~\eqref{small} fails for some \(\alpha>0\).
+Divide the weights by \(k\). The new constraints are \(x\ge0\) and \(Ax\ge\ind\), with \(h\le g=1/\alpha\).
+Choose a nonempty graph of least order admitting these constraints and this upper bound on \(h\).
+On this graph minimize \(h\) under the two vector constraints.
+Capping each weight at one preserves every out-weight lower bound of one and can only decrease \(h\).
+The minimum on the resulting compact set is therefore a minimum without caps as well.
+
+At this minimum all \(x_i>0\), since a vertex of weight zero could be deleted.
+Also all \(z_i>0\). If \(z_i=0\), then \(Z_i\) is empty.
+Every successor of \(i\) has all its successors in \(O_i\), since a return to \(i\) gives a digon and a step to \(I_i\) gives a directed triangle.
+The nonempty proper set \(O_i\) would give a smaller feasible graph with at most the same cost.
+
+\begin{lemma}[Tight vertices]\label{tight}
+At the minimum there is a nonnegative vector \(p\), supported on the vertices \(S=\{i:D_i=1\}\), such that
+\[
+                       A^\tr p=Bx,\qquad \sum_i p_i=h.
+\]
+\end{lemma}
+\begin{proof}
+If \((Av)_i\ge0\) for \(i\in S\), then \(x+\varepsilon v\) is feasible for all sufficiently small positive \(\varepsilon\).
+Indeed \(x>0\), and there are finitely many slack constraints.
+Expansion of the quadratic gives \(v^\tr Bx\ge0\).
+In particular \(S\) is nonempty, since otherwise one could take \(v=-x\) and obtain \(-h\ge0\), whereas \(h=\sum_i x_i z_i>0\).
+
+Let \(a_i\) denote row \(i\) of \(A\), viewed as a vector.
+If \(Bx\) lies outside the convex hull of \(\{h a_i:i\in S\}\), strict separation from this compact convex set gives a vector \(f\) and scalar \(u\) with
+\[
+              f^\tr Bx<u<h a_i^\tr f \quad(i\in S).
+\]
+For \(v=hf-ux\) we have \(a_i^\tr v>0\) on \(S\), but
+\(v^\tr Bx=h(f^\tr Bx-u)<0\).
+This contradicts the variation inequality. A convex combination representing \(Bx\), with coefficients multiplied by \(h\) and extended by zero, gives \(p\).
+\end{proof}
+
+\begin{lemma}[Initial coefficient]\label{initial}
+If \(\alpha>0\) and \(d\le\alpha(1-d)\), then~\eqref{small} holds on all graphs of order below \(m\) for \(b\ge d\).
+\end{lemma}
+\begin{proof}
+In the preceding minimum take \(i\in S\).
+The weights on \(O_i\) sum to one, so by minimality of \(m\) some \(j\in O_i\) has out-weight strictly below \(d\) within \(O_i\).
+Since \(O_j\subseteq O_i\cup Z_i\), we have \(1\le D_j<d+z_i\).
+Now reverse the arcs on \(S\) and use the weights \(p\) of Lemma~\ref{tight}.
+Every vertex \(i\in S\) has out-weight \(p(I_i)=z_i>1-d\).
+Its graph has order below \(m\) and total mass \(h\), so \(1-d<dh\).
+This contradicts \(h\le 1/\alpha\) and \(d\le\alpha(1-d)\).
+\end{proof}
+
+For \(d_1\) this gives \(\alpha=0.51036\), and for \(d_2\) it gives \(\alpha=0.512\).
+We will use the latter with the relaxed degree bound \(b=0.33827\).
+The small order in both applications refers to the number of vertices before any splitting.
+
+\section{Neighborhoods in a weighted graph}\label{neighborhoods}
+
+Let \(\mu\) be a probability law on a finite graph with all out-weights at least \(t>0\).
+For a set \(U\), define the indicator and its expectation
+\[
+ H_U(x,y)=\ind\{x,y\in U,\ x\not\to y,\ y\not\to x\},
+ \qquad \chi_U=\EE H_U(X,Y),
+\]
+where \(X,Y\) are independent draws from \(\mu\).
+A draw with \(X=Y\in U\) contributes to \(\chi_U\). We call the event \(H_U=1\) a hole in \(U\).
+For example, on a directed four-cycle with uniform weights the four ordered pairs of opposite vertices give total missing mass \(1/4\).
+Sampling adds \(1/4\) from coincidences, so \(\chi_V=1/2\).
+
+Say that \(U\) satisfies the local bounds at \((b,\alpha)\) if for every positive internal out-weight floor \(k\) in a nonempty \(U\),
+\[
+                     k\le b\mu(U),\qquad k^2\le\alpha\chi_U .
+\]
+All masses here use the original normalization. We take \(b,\alpha\ge0\).
+
+\subsection{A test on the roots}
+
+Fix roots \(v_1,\ldots,v_\ell\), allowing repetitions. Each vertex \(y\) determines two sets of positions,
+\[
+      P(y)=\{i:v_i\to y\},\qquad L(y)=\{i:y\not\to v_i\}.
+\]
+Let \(\mathcal F\) be an upward closed family of subsets of \(\{1,\ldots,\ell\}\).
+Define
+\[
+ U=\{y:P(y)\in\mathcal F\},\qquad E=\{y:L(y)\in\mathcal F\},
+ \qquad R=E\setminus U .
+\]
+Thus \(U\subseteq E\) by asymmetry.
+Every successor of \(U\) is in \(E\), since \(x\to y\) implies \(P(x)\subseteq L(y)\) by the triangle condition.
+We call \(j\) a witness if \(P(v_j)\cup\{j\}\in\mathcal F\).
+Then \(O_{v_j}\subseteq E\) by the same inclusion and asymmetry, so \(\mu(E)\ge t\).
+
+Write \(u=\mu(U)\) and \(s=\mu(R)\).
+For a witnessed family whose \(U\) satisfies the local bounds we obtain
+\begin{equation}\label{local}
+                  s+bu-t\ge0,\qquad (t-s)_+^2\le\alpha\chi_U .
+\end{equation}
+Indeed, when \(s<t\), the witness guarantees that \(U\) is nonempty.
+Every vertex of \(U\) sends mass at most \(s\) outside \(U\), so we can take \(k=t-s\).
+When \(s\ge t\), both inequalities hold directly.
+
+\subsection{Making the critical graph regular}\label{trim}
+
+Return to \(G_*\) with probability weights \(w_i\) and out-weights \(D_i\ge d\).
+Replace vertex \(j\) by a cell of copies \((j,\eta)\) indexed by bit vectors on the original vertex set.
+Distribute mass \(w_j\) according to independent bits with
+\(\PP(\eta_i=1)=d/D_i\). Put an arc
+\[
+       (i,\xi)\to(j,\eta)\quad\Longleftrightarrow\quad
+                      i\to j\ \text{in }G_*\ \text{ and }\ \eta_i=1 .
+\]
+The source copy has out-weight exactly \(D_i(d/D_i)=d\).
+Projection of arcs to \(G_*\) excludes loops, digons and directed triangles.
+This finite construction works for real weights, including deterministic bits.
+
+\begin{lemma}[Transfer after trimming]\label{transfer}
+Suppose~\eqref{small} holds below \(m\) with \(b=d\).
+In the regular graph every witnessed family satisfies the linear inequality of~\eqref{local} with \(t=b=d\).
+If some root position belongs to every member of the family, its \(U\) also satisfies both local bounds.
+\end{lemma}
+\begin{proof}
+If a nonempty set \(U\) misses any original cell, aggregate its mass in each cell that it meets.
+Restore all original arcs between these cells.
+An internal lower bound on out-weight persists, since every successor of a selected copy projects to a successor in the restored graph.
+Each ordered missing pair of distinct cells contributes its full product of selected masses to \(\chi_U\).
+Other pairs can only increase \(\chi_U\).
+Thus~\eqref{small} on the smaller graph gives both local bounds.
+A common root position forces \(U\) to miss the cell of that root, since no arc lies inside a cell.
+
+It remains to check the linear inequality when \(U\) meets every cell.
+Given any copy \(y\), its cell has an original predecessor. Choose a copy \(z\in U\) in that predecessor cell.
+Every root pointing to \(z\) starts an original two-step walk ending in the cell of \(y\).
+The triangle condition forbids an arc back. Hence \(P(z)\subseteq L(y)\), even if trimming deleted \(z\to y\).
+It follows that \(E\) is the entire graph.
+Now \(s=1-u\) and \(s+du-d=(1-d)(1-u)\ge0\).
+\end{proof}
+
+\section{Averaging nested neighborhoods}\label{prediction}
+
+Fix four root images. They determine an outer set \(U_0\) by an upward closed family.
+Let \(X,Y\) be the fifth and sixth draws. For each possible fifth image \(x\) we may choose a nonnegative prediction \(r(x)\).
+When \(r(x)>0\), choose a witnessed family on the five roots with inside set \(U_x\subseteq U_0\) and outside set \(R_x\).
+Write \(s_x=\mu(R_x)\). When \(r(x)=0\) take \(R_x=\varnothing\) for convenience.
+The choices depend only on the arcs on the five positions.
+
+For instance, take \(U_0=O_{v_1}\cup O_{v_2}\).
+When \(v_1\to x\), we can use \(U_x=O_{v_1}\cap O_x\), witnessed by the fifth position.
+For other \(x\) we can use \(U_x=O_{v_2}\), witnessed by the second position.
+Both choices have a required root, although the outer union need have none.
+In general, represent an upward closed family by generators, accepting a set if it contains a generator.
+To certify nesting, delete position five from each inner generator and check that the resulting set belongs to the outer family.
+This implication uses positions alone and survives coincidences among the root images.
+
+\begin{lemma}[Averaged predictor]\label{mean}
+Suppose each active choice satisfies the quadratic inequality of~\eqref{local}.
+Conditional on the four roots, the following score has nonnegative mean.
+\begin{equation}\label{predict}
+  \alpha H_{U_0}(X,Y)
+  +r(X)\bigl[2\bigl(\ind\{Y\in R_X\}-t\bigr)+r(Y)\bigr].
+\end{equation}
+\end{lemma}
+\begin{proof}
+Put \(H=\sqrt{\alpha\chi_{U_0}}\). For each \(x\) with \(r(x)>0\), nesting gives
+\[
+     t-s_x\le\sqrt{\alpha\chi_{U_x}}\le H .
+\]
+The fixed outer set is what makes the right side independent of \(x\).
+Given \(X=x\), the draw \(Y\) tests membership in \(R_x\) with probability \(s_x\).
+Given the roots, \(r(X)\) and \(r(Y)\) are independent with common mean \(\bar r\).
+The conditional mean of~\eqref{predict} given the roots is therefore
+\[
+          H^2-2\EE[r(X)(t-s_X)]+\bar r^2
+             \ \ge\ H^2-2H\bar r+\bar r^2=(H-\bar r)^2 .
+\]
+The two uses of \(Y\) occur in separate summands, so they need no independence from each other.
+\end{proof}
+
+Averaging individual square estimates would replace \(\bar r^2\) by \(\EE[r(X)^2]\).
+The difference is exactly the variance of \(r(X)\).
+For example, a prediction taking values zero and \(a\) with equal probability contributes \(a^2/4\) in~\eqref{predict}, compared with \(a^2/2\) for individual squares.
+A smaller positive contribution helps when the goal is a negative sum over permutations.
+
+\paragraph{A strict saving on a sample.}
+Pair each order with the one interchanging \(X\) and \(Y\). Keeping all other terms fixed, the individual squares exceed the two products by
+\[
+                 r(X)^2+r(Y)^2-2r(X)r(Y)=(r(X)-r(Y))^2 .
+\]
+This difference vanishes for equal columns. For a strict example use the second regular score, record \(796\) in its zero-based list of extra terms. Give the first four positions just the arcs \(1\to2,\ 3\to1,\ 2\to4\). Add \(X\to2,\ Y\to1,\ Y\to2\) and no other arcs. This orientation has no directed triangle.
+The rule uses \(U_0=O_{v_1}\cap O_{v_2}\). The two inner choices are \(U_0\cap O_X\) when \(X\) comes first and \(U_0\) when \(Y\) comes first.
+The predictions are \(0.123557\) and \(0.081179\). The record has positive weight, so this pair gives a strict saving. All other pairs give weak savings for the same substitution, hence the sum over all orders decreases strictly on this sample.
+
+\paragraph{Sharing a pair event.}
+The same proof works for a finite family of outer sets \(U_i\) fixed by the four roots.
+Put \(J(X,Y)=\max_i H_{U_i}(X,Y)\), or zero for an empty family.
+Each active inner set may lie in any one member, with the same local quadratic bound as in Lemma~\ref{mean}. Its hole indicator is bounded by \(J\), so the proof applies with \(H^2=\alpha\EE[J\mid\text{roots}]\) and first term \(\alpha J\) in~\eqref{predict}.
+For two sets the cost is \(H_A+H_B-H_{A\cap B}\).
+It agrees with \(H_{A\cup B}\) for nested sets and can be strictly smaller otherwise.
+For example, the successor sets of opposite vertices in a uniform directed four-cycle are opposite singletons. Only the two ties contribute to \(J\), of mean \(1/8\). The union also charges both cross pairs and costs \(1/4\).
+
+\paragraph{Filtered predictions.}
+Suppose \(r\) vanishes off an event \(F\) of probability at most \(\rho\).
+For these terms the score is
+\[
+  \rho\alpha H_{U_0}(X,Y)
+  +r(X)\bigl[2\bigl(\ind\{Y\in R_X\}-t\bigr)+r(X)\bigr].
+\]
+Indeed \(2r(x)(t-s_x)-r(x)^2\le H^2\ind\{x\in F\}\) by completing a square on \(F\).
+We may always use \(\rho=1\).
+The event \(v_i\not\to X\) permits \(\rho=1-t\) by the degree floor.
+For \(v_i\to X\) we use \(\rho=t\) only in a regular graph.
+
+\paragraph{Fixed predictions.}
+With a fixed witnessed neighborhood \(U\) satisfying both local bounds, every constant \(a\ge0\) yields
+\[
+                  \alpha\chi_U+2a(s-t)+a^2\ge0 .
+\]
+Here \(H_U(X,Y)\) estimates \(\chi_U\). The ordered score uses \(X\) for the outside event.
+This form leaves room for extra factors when the neighborhood uses only two roots.
+
+\section{The density calculation}\label{density}
+
+Take \(d=d_2\) and suppose~\eqref{small} fails for \(\alpha=0.379\) below \(m\).
+Section~\ref{critical} supplies a minimizing graph, still of order below \(m\), with
+\[
+      Ax\ge\ind,\qquad h\le g=\frac{1000}{379}<\frac{66}{25}.
+\]
+We want a probability law with degree floor \(t=0.18198\) and few missing pairs.
+Scaling by \(t\) preserves the desired floor. To make the scaled weights fit inside a probability law, we first bound their original sum.
+
+\begin{lemma}\label{mass}
+At any minimum as in Section~\ref{critical}, \(M=\sum_j x_j\) satisfies \(M^2\le2M+3h+h^2\).
+In particular \(M<5\) whenever \(h\le 2.643\).
+\end{lemma}
+\begin{proof}
+For every \(j\), the identity \(z_j=p(I_j)>0\) gives a tight predecessor \(i\) with \(p_i>0\).
+The set \(\{j\}\cup O_j\) lies in \(O_i\cup Z_i\).
+Also \(I_i\subseteq I_j\cup Z_j\), since \(j\) cannot point to \(i\) or to a predecessor of \(i\).
+Therefore
+\[
+        x_j+D_j\le1+z_i\le1+z_j+p(Z_j).
+\]
+Multiply by \(x_j\) and sum. Symmetry of \(B\), Lemma~\ref{tight} and asymmetry of the arcs give
+\[
+   \sum_j x_j p(Z_j)=p^\tr Bx=p^\tr A^\tr p
+       \le \tfrac12\Bigl(\sum_i p_i\Bigr)^2=\tfrac12 h^2 .
+\]
+In the identity \(M^2=2\sum_j x_jD_j+\sum_j x_j^2+h\), bound the first two terms by \(2\sum_j x_j(D_j+x_j)\).
+This gives the stated inequality. For \(h\le2.643\) we have \(3h+h^2\le14.914449<15\), excluding \(M\ge5\).
+\end{proof}
+
+\subsection{A source and finite chains}
+
+Assign mass \(t x_j\) to each old vertex. Give the remaining mass \(1-tM\) to a new source pointing to every old vertex. This is possible by Lemma~\ref{mass}.
+Every old vertex sees mass at least \(t\), and the source sees \(tM\ge t\) since \(M\ge1\).
+Next split each vertex, including the source, into \(L\) equal copies for any integer \(L\ge1\).
+Within a cell each earlier copy points to every later one.
+Between cells keep all the arcs of the original orientation.
+No directed triangle can cross cells and return using just two cells. One inside a cell is impossible by the order, and one on three cells would project to a forbidden triangle.
+The degree floor remains \(t\).
+
+Distinct copies of a single cell are adjacent. Missing pairs of distinct cells come only from the old graph. The probability that two draws coincide is at most the largest copy mass, hence at most \(1/L\).
+Thus \(\chi_V\le t^2h+1/L\). For the present argument take \(L=100\,000\), giving
+\begin{equation}\label{padded}
+     \chi_V\le t^2h+\frac1L\le
+     \frac{1000}{379}t^2+\frac1{100\,000}
+     \le \frac{66}{25}t^2 .
+\end{equation}
+The last comparison uses the exact \(t=9099/50000\).
+This slack absorbs all coincidences at a finite chain length.
+
+\begin{lemma}\label{chains}
+Every subset of the enlarged graph satisfies the local bounds with \(b=0.33827\) and \(\alpha=0.512\).
+\end{lemma}
+\begin{proof}
+Take a nonempty subset with positive internal floor \(k\).
+If it lies entirely in the source cell, its last copy has internal out-weight zero.
+Otherwise aggregate selected masses in the old cells.
+In each such cell the last selected copy has no selected successor in its own cell and cannot point to the source.
+Its internal out-weight is exactly the aggregate out-weight in the graph on the selected old cells.
+Thus this graph inherits the floor \(k\).
+Its total mass is at most the selected mass, and its ordered missing mass is at most the selected hole probability.
+Apply Lemma~\ref{initial} on these old cells, of which there are fewer than \(m\).
+\end{proof}
+
+The density score below excludes the law just constructed. It can use every witnessed inner neighborhood, by Lemma~\ref{chains}.
+The regular scores instead require a common root in each active inner family, by Lemma~\ref{transfer}.
+This is why the two calculations use different tests even when the same predictor formula applies.
+
+\section{The three finite scores}\label{scores}
+
+For an ordered sample \(v=(v_1,\dots,v_6)\), let \(F(v)\) depend only on the arcs among its positions.
+The sample has no loops, opposite arcs or directed triangle, even if some \(v_i\) coincide.
+Write
+\[
+                 \mathcal S F(v)=\sum_{\sigma\in S_6}
+                      F(v_{\sigma(1)},\ldots,v_{\sigma(6)}) .
+\]
+If \(v\) consists of independent draws from a common law then \(\EE\mathcal S F=720\EE F\).
+Consequently a score with \(\mathcal S F<0\) on every possible sample rules out every law for which \(\EE F\ge0\).
+In this sum we count all permutations, including those fixing the sample.
+
+\subsection{Terms with nonnegative expectation}
+
+Table~\ref{params} gives the parameters. Each regular score uses the hypotheses of Lemma~\ref{transfer}, with degree \(t=b\). The density score uses the degree floor \(t\), both local bounds on all subsets, and~\eqref{padded}.
+We allow nonnegative combinations of the following terms.
+
+\begin{table}[htbp]
+\centering
+\caption{Inputs for the two proofs. The second proof uses the last two rows in order. The degree floor is \(t\), and \(b,\alpha\) are the coefficients of the local bounds.}
+\label{params}
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Score & \(t\) & \(b\) & \(\alpha\) & Square rows & Total records\\
+\midrule
+First regular & \(d_1\) & \(d_1\) & \(0.51036\) & \(2\,355\) & \(5\,224\)\\
+Density & \(0.18198\) & \(0.33827\) & \(0.512\) & \(2\,510\) & \(6\,114\)\\
+Second regular & \(d_2\) & \(d_2\) & \(0.379\) & \(2\,097\) & \(4\,924\)\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{One fresh position.}
+Given five roots and a last draw \(Y\), use the two random variables
+\[
+         \ind\{v_i\to Y\}-t,\qquad
+         \ind\{Y\in R\}+b\ind\{Y\in U\}-t .
+\]
+The degree floor and the witnessed inequality~\eqref{local} give nonnegative means.
+Coefficients may depend on the five roots. Only the degree term in a regular graph permits either sign, since its mean is zero.
+
+\paragraph{Two fresh positions.}
+Given four roots, we use the fixed, filtered and averaged predictions of Section~\ref{prediction}.
+For a positive prediction the required witness and nesting conditions are checked at the actual five-position graph. In the regular case the common position is checked for each inner family separately.
+A column records which way, if either, each root is joined to another position.
+Thus \(r(Y)\) is obtained from the same four-root rule as \(r(X)\), evaluated on the column of \(Y\).
+
+\paragraph{Conditional squares.}
+Fix the first \(\ell\) roots and take two disjoint blocks of fresh positions of the same size.
+Let \(i,j\) be the respective arc patterns of the blocks relative to the roots, including arcs within each block.
+Their conditional probabilities are the same vector \(q\), and they are independent given the roots.
+A matrix \(Q\) with integer factorization \(Q=C^\tr C\) contributes \(Q_{ij}\) to the score. Its conditional mean is
+\[
+                    q^\tr Qq=\sum_a\Bigl(\sum_i C_{ai}q_i\Bigr)^2\ge0 .
+\]
+The matrix can depend on the root graph.
+With zero, two and four roots, the respective block sizes are three, two and one. The coordinate counts are \(3^3,3^5,3^4\), since each unfixed pair has three possible states.
+
+We also multiply such a term by a test using only the roots and the remaining fresh positions.
+With one or three roots we use blocks of size two or one, respectively, leaving one position for a degree or linear test.
+With two roots and blocks of size one, two positions remain for a fixed prediction.
+In each product the test is independent of the two blocks given the roots, so its nonnegative conditional mean suffices.
+
+\paragraph{The density objective.}
+The density score adds a positive multiple of
+\[
+             \frac{66}{25}t^2-H_V(v_1,v_2).
+\]
+Its mean is nonnegative by~\eqref{padded}. Deleting arcs could increase the probability of a missing pair, which explains why the density construction retained every old arc.
+
+\subsection{Finite comparisons}\label{comparisons}
+
+For each score the supplementary data specify coefficients and a table of upper bounds. Table~\ref{params} counts square rows, nonzero linear coordinates, extra neighborhood rules and the density objective before expansion over labelled patterns.
+The one-stage proof uses \(5\,224\) records. The two-stage proof uses \(11\,038\) in total.
+We check the expanded integer data at the working fractions~\eqref{degrees}.
+
+Each record contributes a square row, a weighted test, a neighborhood rule or the density objective. For an ordered sample, \(F\) is the sum of these contributions with the supplied integer weights, multiplied by \(S=441\cdot10^{18}\). For the first comparison below, write \(U(P,z)=b_{P,z}-2^{190}\) for the upper bound stored as \(b_{P,z}\). The accompanying proof guide (\texttt{NOTE.md}) explains the encoding and works through examples.
+
+\begin{lemma}[Finite check]\label{check}
+For each row of Table~\ref{params}, the specified score passes the local tests above and has \(\mathcal S F(v)<0\) for every six-position sample. For the density score, \(\mathcal S F(v)\le -1018\cdot10^{42}\).
+\end{lemma}
+\begin{proof}
+We describe the exhaustive calculation, including the two inequalities checked for each score.
+
+\textbf{Coverage.}
+Start with one vertex. For each retained prefix on \(n\) positions try all \(3^n\) columns at the next position.
+For a rejected column verify three arcs forming a directed triangle.
+For every other column verify a bijection to a listed graph at order \(n+1\), checking the arc relation in both directions on every pair.
+Induction gives coverage, since after mapping the first \(n\) positions to a listed prefix the last position supplies one of the tested columns.
+The lists for orders two through six have sizes \(2,6,32,317,6583\).
+Coverage suffices even if several listed graphs are isomorphic.
+
+\textbf{Fixing the last position.}
+For a listed five-position prefix \(P\) and a column \(z\), denote the extension by \(P+z\).
+On each of the \(120\) orders of \(P\) check the sign, witness, nesting and filter requirements of the contributing terms. Verify each matrix against its integer factors.
+For every extension without a certified triangle the first comparison is
+\begin{equation}\label{upper}
+           \sum_{\sigma\in S_5} F\bigl((P+z)^{\widehat\sigma}\bigr)
+                        \le U(P,z),
+\end{equation}
+where \(\widehat\sigma\) fixes position six and \(U\) is the proposed upper table in the same units as the score. Relabelling the prefix also permutes the column.
+There are \(317\cdot243\) prefix-column pairs to consider per score.
+The computation treats the columns simultaneously. Integer range bounds ensure that the arithmetic on any one column cannot carry into the next.
+
+\textbf{Choosing the last position.}
+For each listed six-position graph \(K\) and each \(j\in\{1,\ldots,6\}\), verify a permutation taking the other five positions to a listed prefix \(P_j\), and record the column \(z_j\) of \(j\) in that order.
+The second comparison is
+\begin{equation}\label{terminal}
+                          \sum_{j=1}^6 U(P_j,z_j)<0 .
+\end{equation}
+For samples represented by \(K\), the \(120\) terms in~\eqref{upper} are exactly those with position \(j\) last, regardless of the chosen prefix identification.
+Thus~\eqref{terminal} bounds the sum of all \(720\) terms strictly below zero.
+For the density score put \(Z=10^{42}\) and \(T_K=\sum_j b_{P_j,z_j}\).
+Let \(m(K)\) count unordered pairs of distinct positions with neither arc. Two positions carrying the same vertex count as a missing pair. We check the uniform bound \(T_K\le T_{4654}\le6\cdot2^{190}-1018Z\), using zero-based row numbers, and the affine bound
+\begin{equation}\label{tilt}
+             20T_K+21780Z\le120\cdot2^{190}+471Z\,m(K).
+\end{equation}
+The affine bound demands more slack on samples with few missing pairs and allows less on others.
+The kernel checks both comparisons on the full lists for each score.
+\end{proof}
+
+\paragraph{An empty prefix.}
+On the edgeless six-position graph every pattern index is zero. Only three groups in the second regular score contribute. In units of \(S\) they give
+\[
+\begin{aligned}
+ \text{unconditional squares} &\quad 2315507403963013932078754,\\
+ \text{linear test times a square} &\quad 16265164003548599099(1-d_2),\\
+ \text{degree test} &\quad -6861650590919833625296896d_2 .
+\end{aligned}
+\]
+All prefix orders agree, and all six deletions select the same entry. Here~\eqref{upper} reads
+\[
+    120 F= -14924103752235328340248970473857744600000000 = U(0,0).
+\]
+
+\paragraph{A single prediction changes the sign.}
+Do the savings of Section~\ref{prediction} matter for the full comparison?
+Take four independent vertices pointing to both \(5\) and \(6\), with the sole additional arc \(5\to6\).
+This is representative \(6533\), word \(357912576\), in the zero-based list.
+In the second regular score change only extra record \(1101\), predictor \(140\) at root word \(1344\), from the mean rule to individual squares with \(\rho=1\).
+Its weight is \(W'=465231223033889163975852032\).
+
+The root word requires three sources pointing to the fourth root, as in Figure~\ref{fig:gate}. Choose the three sources and order them in \(4\cdot3!\) ways.
+The fourth root is either \(5\) or \(6\), leaving packed column pairs
+\((128,85)\) or \((128,149)\) up to interchange. Only column \(85\) has a nonzero prediction, \(0.090215\). The paired identity therefore gives an increase of \(24W'S(0.090215)^2\).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small,
+  vertex/.style={circle,draw=accent,minimum size=5.5mm,inner sep=1pt},
+  link/.style={-{Stealth[length=4pt]},draw=ink,line width=.55pt}]
+\foreach \shift/\last/\fresh/\col/\pred in {0/5/6/85/0.090215,7/6/5/149/0}{
+  \begin{scope}[xshift=\shift cm]
+  \foreach \i in {1,2,3,4}{
+    \node[vertex] (a\i) at (1.35*\i,1.6) {\(\i\)};
+  }
+  \node[vertex] (b) at (2.25,0) {\(\last\)};
+  \node[vertex,fill=softbg] (c) at (4.5,0) {\(\fresh\)};
+  \foreach \i in {1,2,3,4}{
+    \draw[link] (a\i) -- (b);
+    \draw[link] (a\i) -- (c);
+  }
+  \ifnum\last=5 \draw[link] (b) -- (c);\else \draw[link] (c) -- (b);\fi
+  \node[draw=warm,dashed,rounded corners,fit=(a1)(a2)(a3),inner sep=2pt] {};
+  \node[below=1pt of b] {fourth root};
+  \node[below=1pt of c] {column \(\col\)};
+  \node at (3.35,-1.23) {predictions \(0\) and \(\pred\)};
+  \end{scope}
+}
+\end{tikzpicture}
+\caption{Two root choices on the same sample. Fix the three boxed sources in order. With vertex \(5\) as fourth root (left), all four roots point to the remaining lower vertex, giving column \(85\). With vertex \(6\) as fourth root (right), the last arc reverses relative to the roots. Vertex \(4\) has column \(128\) in both cases. Only the pair on the left gives a strict saving.}
+\label{fig:gate}
+\end{figure}
+
+We need the actual sum before the change, since adding a positive number to an upper bound would prove nothing about the sign.
+Summing the left side of~\eqref{upper} for all six deletions uses \((308,216)\) four times and \((283,202),(283,121)\) once each, with indices starting at zero. The two full sums are
+\[
+\begin{aligned}
+ \mathcal S F_{\rm mean}  &=-75033810255278537276515684826454818742650112,\\
+ \mathcal S F_{\rm plain} &=40000211726304718179032294563652907434057349888 .
+\end{aligned}
+\]
+The positive sum breaks the certificate. With coefficients fixed, further substitutions of individual squares for means cannot decrease it. Reoptimization is a separate question.
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+At \(d_1\), Lemma~\ref{initial} supplies~\eqref{small} with \(\alpha=0.51036\).
+By Lemma~\ref{transfer}, the trimmed law makes the first regular score nonnegative in expectation.
+Lemma~\ref{check} contradicts permutation invariance.
+
+At \(d_2\), a failure of~\eqref{small} with \(\alpha=0.379\) would give the law of Section~\ref{density}.
+Lemma~\ref{chains} and~\eqref{padded} make the density score nonnegative in expectation, again contradicting Lemma~\ref{check}.
+We now have~\eqref{small} with \(\alpha=0.379\) below \(m\).
+Lemma~\ref{transfer} makes the second regular score nonnegative in expectation and Lemma~\ref{check} gives the final contradiction.
+
+In either argument the excluded floor \(d_i\) bounds every unweighted ratio from above. It therefore bounds their supremum as well.
+Each \(d_i\) is \(10^{-12}\) below the corresponding endpoint of Theorem~\ref{main}.
+\end{proof}
+
+\section{Consequences for individual graphs}\label{consequences}
+
+\subsection{Weighted missing pairs}
+
+The proof of Theorem~\ref{main} excluded every weighted probability law with out-weight floor \(d_2\). Normalizing the weights therefore gives the smaller-order premise of Lemma~\ref{initial} at any cutoff. This removes the restriction on the size of the graph in the density calculation.
+
+Write \(t=0.18198\), \(S=441\cdot10^{18}\), \(W=48304729532165456530505728\) and \(B_s=720WS\).
+The constant margin gives \(C_0=66/25+1018Z/(B_st^2)\), between \(2.642004\) and \(2.642005\). Counting missing position pairs in~\eqref{tilt} improves the coefficient to
+\[
+ C'=\frac{20B_s(66/25)t^2+21780Z}{(20B_s+7065Z)t^2},
+ \qquad 2.642083<C'<2.642084 .
+\]
+
+\begin{theorem}\label{weighted}
+Let \(G\) be a finite oriented graph without directed triangles. Give its vertices nonnegative real weights \(w_i\) that vanish outside a nonempty set \(T\). If every vertex of \(T\) has out-weight at least \(k>0\), the ordered off-diagonal missing mass satisfies
+\[
+                              h>C'k^2>2.642083\,k^2 .
+\]
+\end{theorem}
+\begin{proof}[Proof of the weak inequality]
+Consider a law with degree floor \(t\) and the subset bounds of Lemma~\ref{chains}.
+Every term of the density score except the objective has nonnegative expectation. The objective has mean \(WS((66/25)t^2-\chi_V)\).
+Each of the fifteen position pairs is missing with probability \(\chi_V\), even when the law has atoms. Taking expectations in~\eqref{upper} summed over the six choices of last position, then using~\eqref{tilt}, gives
+\begin{equation}\label{bonus}
+ 20B_s\bigl((66/25)t^2-\chi_V\bigr)\le -21780Z+7065Z\chi_V,
+ \qquad \chi_V\ge C't^2 .
+\end{equation}
+Here \(7065=471\cdot15\) and exchangeability gives all \(720\) terms the same mean.
+
+Suppose \(g=h/k^2<C'\), so \(g<2.643\). Restrict to the given set and divide the weights by \(k\). Choose the minimum of Section~\ref{critical} with cost at most \(g\).
+Lemma~\ref{mass} still gives \(M<5\).
+For every positive integer \(L\), padding and splitting give the hypotheses of~\eqref{bonus} and \(\chi_V\le t^2g+1/L\).
+Thus \(t^2(C'-g)\le 1/L\), impossible for large \(L\). This proves \(h\ge C'k^2\). We exclude equality after Corollary~\ref{diagonal} using only this weak inequality.
+\end{proof}
+
+Even without the margin, \(1/L<t^2(66/25-g)\) rules out \(g<66/25\). At \(L=10^7\),
+\[
+      720WS\bigl(0.002t^2+10^{-7}\bigr)<1018\cdot10^{42}
+\]
+rules out \(g\le1321/500\) even with the constant margin, giving \(h>2.642k^2\) at a fixed length.
+
+\subsection{The order correction}
+
+\begin{corollary}\label{finite}
+For an oriented graph of order \(n>1\) without a directed triangle,
+\[
+       10^6\delta^+(G)<337499(n-1).
+\]
+For \(n\equiv0,1,2\pmod3\), respectively, the conclusion \(\delta^+(G)<\lceil n/3\rceil\) follows through orders \(81,241,161\). In particular it holds through order \(83\).
+\end{corollary}
+\begin{proof}
+Use Bondy's product~\cite{B} as in Wu and Peng~\cite{WP}.
+Replace every vertex of \(G\) by a copy of any nonempty triangle-free orientation \(H\), retaining all arcs between cells.
+A directed triangle within a cell is impossible in \(H\), one on two cells violates asymmetry, and one on three cells would give a triangle in \(G\).
+The minimum outdegree is \(\delta^+(G)|V(H)|+\delta^+(H)\).
+Divide by \(n|V(H)|\) and take the supremum over \(H\) to get \(\delta^+(G)\le(n-1)c_*\).
+Theorem~\ref{main} gives the strict inequality for \(n>1\). A singleton has minimum outdegree zero.
+Substituting \(n=3q,3q+1,3q+2\) in \(337499(n-1)\le10^6\lceil n/3\rceil\) gives \(q\le27,80,53\), respectively. These cutoffs concern only this comparison. Even replacing \(337499/10^6\) by \(d_2\) leaves them unchanged. At the next orders \(84,244,164\), the bounds \((n-1)d_2\) still exceed \(28,82,55\), respectively.
+\end{proof}
+
+For a loopless digraph in this range with minimum outdegree at least \(n/3\), either opposite arcs give a digon or the corollary forces a directed triangle.
+
+\subsection{A diagonal correction}
+
+Wu and Peng~\cite{WP} use the weighted product to show that for positive weights
+\(\min_i(D_i+c_*w_i)\le c_*\sum_i w_i\).
+Here we track the simultaneous change in degree and missing mass. A directed four-cycle gives the same correction factor \(1/3\) in both quantities. A transitive chain then lets us pay only for vertices short of the requested floor.
+
+\begin{corollary}\label{diagonal}
+Let \(G,T,w\) be as in Theorem~\ref{weighted}, without a positive floor requirement.
+For \(0\le l\le\lambda=\min_{i\in T}(D_i+w_i/3)\), write \(u_+=\max(u,0)\). Then
+\[
+ C'l^2\le h+3\sum_{i\in T}(l-D_i)_+^2\le h+\tfrac13\sum_i w_i^2 .
+\]
+\end{corollary}
+\begin{proof}
+Substitute a directed four-cycle at every vertex and give each copy weight \(w_i/4\).
+A copy has one internal successor and one distinct internal nonneighbor.
+Its out-weight rises by \(w_i/4\), so its corrected out-weight remains \(D_i+w_i/3\).
+Every old ordered missing pair retains its mass across the two cells.
+The new missing pairs inside the cells contribute \(\sum_i w_i^2/4\), exactly the drop in the diagonal correction since the sum of squares falls to one quarter of its old value.
+
+Repeat \(j\) times and take all descendants of \(T\) as the designated set.
+Both corrected quantities are invariant. With \(B_0=\sum_i w_i\), every atom now has mass at most \(B_0/4^j\).
+Thus the ordinary out-weight floor is at least \(\lambda-B_0/(3\cdot4^j)\).
+If \(\lambda>0\), apply the weak inequality of Theorem~\ref{weighted} for all sufficiently large \(j\).
+The corrected missing mass dominates the ordinary one, so passing to the limit gives \(C'\lambda^2\le h+\sum_i w_i^2/3\). For \(\lambda=0\) nonnegativity suffices.
+
+Now put \(r_i=3(l-D_i)_+\) on \(T\) and zero elsewhere. Since \(0\le r_i\le w_i\), the second inequality follows. Replace each vertex by a transitive chain of \(L+1\) copies, with all arcs pointing forward. Keep \(r_i\) on the last copy and divide \(w_i-r_i\) equally over the others. Again designate every descendant of \(T\), even those of weight zero. The last copy has corrected degree \(D_i+r_i/3\ge l\), and each earlier one sees the entire last weight. The chains add no missing pairs. Applying the bound just proved gives
+\[
+ C'l^2\le h+\tfrac13\sum_i\bigl(r_i^2+(w_i-r_i)^2/L\bigr).
+\]
+Letting \(L\) grow gives the first inequality.
+\end{proof}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{weighted}]
+Restrict to the positive support, of size \(n\). It is nonempty since \(k>0\), and all remaining degrees and \(h\) are unchanged. Choose \(\epsilon>0\) so that \(3\epsilon\le\min_i w_i\) there and \(3n\epsilon\le C'k\). Corollary~\ref{diagonal} at \(l=k+\epsilon\) gives
+\[
+ h\ge C'(k+\epsilon)^2-3n\epsilon^2>C'k^2 .
+\]
+The choice of \(\epsilon\) depends on the weights. This argument works for any positive coefficient valid at every order.
+\end{proof}
+
+\paragraph{Optimizing for unit weights.}
+A singleton has no missing pair and corrected degree \(1/3\), so some charge is necessary.
+For unit weights, let \(k\) be the minimum outdegree and set \(l=k+s\) with \(0\le s\le1/3\). Since \(D_i\ge k\), each deficit \(\max(l-D_i,0)\) is at most \(s\). Replacing the actual correction by \(3ns^2\) gives a bound we can optimize using only \(n\) and \(k\),
+\[
+ h\ge C'(k+s)^2-3ns^2
+   =\frac{3nC'}{3n-C'}k^2-\frac{((3n-C')s-C'k)^2}{3n-C'}
+ \qquad(0\le s\le1/3).
+\]
+Since \(C'<2.643\) and \(k\le0.337499(n-1)\), we have \(3n-C'>0\) and \(C'(k+1/3)\le n\), even for \(n=1\). Hence the maximizing shift \(s=C'k/(3n-C')\) is admissible and
+\[
+                        h\ge\frac{3nC'}{3n-C'}k^2 .
+\]
+This improves on \(C'k^2\) for \(k>0\) and dominates \(C'(k+1/3)^2-n/3\). The second beats the first exactly when \(n<C'(2k+1/3)\). At minimum outdegree \(k\ge1\), one circle passes (\(n=3k+1\)) but two disjoint copies fail (\(n=6k+2\)). At coefficient three a single circle meets the second endpoint. On a directed four-cycle the endpoints are \(C'\) and \((16C'-12)/9\), the optimum \(12C'/(12-C')\) and the count four.
+
+\paragraph{Why adding a star alone fails.}
+The first draw must point to the other five. For source mass \(u=1-tM\), copy \(i\) sees \(1-iu/L\). The lower bound from any part of the chain satisfies
+\(b\le (u/L)\sum\nolimits_{i=1}^L(1-iu/L)^5\le\int_0^u(1-x)^5\,dx<1/6\).
+Two direct checks supplement the table bound. On row \(4654\) the density sum attains the maximum \(T_{4654}-6\cdot2^{190}\) and \(120\) orders give stars. Adding \(a(\ind_{\rm star}-b)\) for \(a>0\) raises the sum by \(a(120-720b)>0\), worsening the uniform margin with other coefficients fixed.
+
+At \(n=3k\), counting edges gives \(h\le3k^2-3k\), compatible with our bound for large \(k\). A coefficient of three would settle the open one-third conjecture. Can joint optimization with the shared pair event or a star test improve the bounds?
+
+\Needspace{5\baselineskip}% Keep the PDF destination with the heading.
+\section{Formal verification}\label{verification}
+
+The supremum bounds are closed Lean~4 theorems. Theorem~\ref{weighted} takes a graph, supported weights and a positive common out-weight floor. Its weak form gives Corollary~\ref{diagonal} via a lemma for any all-orders coefficient.
+
+Lean checks the expanded scores independently of the search and record counts, using~\eqref{degrees} for the regular tests. For Figure~\ref{fig:gate}, a separate check locates record \(1101\) at word \(1344\) as predictor \(140\). Lean changes its gate and sums both versions in groups of \(120\) before~\eqref{upper}, independently of the upper table. The main axiom reports list propositional extensionality, classical choice and quotient soundness.
+
+\paragraph{Methods and verification.}
+AI systems assisted with search, checking arguments and the Lean formalization. The author directed the work and made the decisions. Verification rests on the formal definitions and the Lean kernel.
+
+\begin{center}
+\begin{minipage}{.99\linewidth}
+\captionsetup{hypcap=false}
+\captionof{table}{Selected \lean{DirectedTriangle} declarations. All three scores share the coverage proof.}
+\label{declarations}
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll@{}}
+\toprule
+Argument & Lean declarations\\
+\midrule
+Critical order and trimming & \lean{critical}, \lean{Law.regularize}, \lean{trimmed}\\
+Weighted minimum & \lean{core\_exists}, \lean{Core.multipliers}, \lean{initial\_prior}\\
+Neighborhoods & \lean{Law.transfer}, \lean{Upset.linear}, \lean{Upset.deficit}\\
+Predictors & \lean{Law.mean\_predictor}, \lean{Law.shared\_six}, \lean{Second.strict\_orbit}\\
+Sign change & \lean{Second.fork\_totals}, \lean{Second.sign\_flip}\\
+Density reduction & \lean{Core.mass\_lt\_five}, \lean{Law.chain\_bounds}, \lean{Density.prior}\\
+Coverage and symmetry & \lean{Census.six}, \lean{Law.exclude}\\
+Integer checks & \lean{Gram.Valid.factor}, \lean{Census.Rows.majorize}\\
+Three scores & \lean{First.verified}, \lean{Density.verified}, \lean{Second.verified}\\
+Supremum & \lean{first\_sharp}, \lean{second\_sharp}\\
+Missing pairs & \lean{density\_probability}, \lean{missing\_coarse}, \lean{missing\_strict}\\
+Affine margin & \lean{Census.affine\_mean}, \lean{density\_affine}\\
+Strict coefficient & \lean{missing\_affine}, \lean{missing\_decimal}\\
+Diagonal & \lean{missing\_deficit}, \lean{affine\_minimum}\\
+Unit weights & \lean{Graph.unit\_optimized}, \lean{Graph.unit\_comparisons}\\
+Star obstruction & \lean{Density.uniform\_score}, \lean{Density.star\_obstruction}\\
+Finite orders & \lean{Graph.product\_bound}, \lean{Graph.integer\_bound}, \lean{short\_cycle}\\
+Source tail & \lean{Law.source\_degree}, \lean{star\_moment}, \lean{padded\_star}\\
+Whole chain & \lean{Law.source\_moment}, \lean{source\_tendsto}, \lean{padded\_star\_full}\\
+\bottomrule
+\end{tabular*}
+\end{minipage}
+\end{center}
+
+\Needspace{5\baselineskip}
+\pdfbookmark[1]{References}{refs}
+\begin{thebibliography}{10}
+\small
+\bibitem{C96} A.~Barisser.
+\href{https://github.com/barisser/tao-c96-lean/tree/c1492b9c271fa6bb48614433c6924d03719c749b}{\emph{Tao C96: standalone Lean 4 kernel verification}}. Software, 2026.
+
+\bibitem{B} J.~A.~Bondy.
+Counting subgraphs: a new approach to the Caccetta--H\"aggkvist conjecture.
+\emph{Discrete Math.} \textbf{165--166} (1997), 71--80. \doi{10.1016/S0012-365X(96)00162-8}.
+
+\bibitem{Bu} S.~Burbulla.
+\href{https://github.com/samuelburbulla/caccetta-haggkvist-bound/tree/c45fee19123c4a0cda6b6cfa09a1abe6a123406c}{\emph{Lean proof of the \(0.3395n\) bound for the triangle case of the Caccetta--H\"aggkvist conjecture}}. Software, 2026.
+
+\bibitem{CH} L.~Caccetta and R.~H\"aggkvist.
+On minimal digraphs with given girth.
+\emph{Congr. Numer.} \textbf{21} (1978), 181--187.
+
+\bibitem{CSS} M.~Chudnovsky, P.~Seymour and B.~D.~Sullivan.
+Cycles in dense digraphs.
+\emph{Combinatorica} \textbf{28} (2008), 1--18. \doi{10.1007/s00493-008-2331-z}.
+
+\bibitem{Co} T.~Correia.
+Directed triangles below \(0.33837\), short directed cycles, and minimum-outdegree second neighborhoods.
+2026. \doi{10.5281/zenodo.25261975}.
+
+\bibitem{HHK} P.~Hamburger, P.~Haxell and A.~Kostochka.
+On directed triangles in digraphs.
+\emph{Electron. J. Combin.} \textbf{14} (2007), N19. \doi{10.37236/1020}.
+
+\bibitem{HKN} J.~Hladk\'y, D.~Kr\'al' and S.~Norin.
+Counting flags in triangle-free digraphs.
+\emph{Combinatorica} \textbf{37} (2017), 49--76. \doi{10.1007/s00493-015-2662-5}.
+\href{https://arxiv.org/abs/0908.2791v4}{arXiv:0908.2791v4}.
+
+\bibitem{R} A.~A.~Razborov.
+Flag algebras. \emph{J. Symbolic Logic} \textbf{72} (2007), 1239--1282. \doi{10.2178/jsl/1203350785}.
+
+\bibitem{Sh} J.~Shen.
+Directed triangles in digraphs.
+\emph{J. Combin. Theory Ser. B} \textbf{74} (1998), 405--407. \doi{10.1006/jctb.1998.1839}.
+
+\bibitem{Sul} B.~D.~Sullivan.
+\emph{Extremal Problems in Digraphs}. Ph.D. dissertation, Princeton University, 2008.
+
+\bibitem{U} N.~Umaru.
+\emph{Triangle bounds for the Caccetta--H\"aggkvist conjecture}.
+\href{https://github.com/hhmm-umr/caccetta-haggkvist-triangle-bounds/blob/b6c3ac94aafaadfe1aec2898c916d9cb6597b32f/PROOF.md}{Proof guide, software and certificates}, version 1.0.0, 2026. \doi{10.5281/zenodo.24853002}.
+
+\bibitem{Uy} A.~Uyar.
+Minimum out-degree \(0.338537n\) forces a directed triangle: a Lean-checked \(1453/4292\) bound for the Caccetta--H\"aggkvist triangle case.
+2026. \doi{10.5281/zenodo.24765052}.
+
+\bibitem{WP} P.~Wu and Q.~Peng.
+\emph{Directed triangles at minimum outdegree \(0.33793n\)}.
+\href{https://github.com/zxcipo753/caccetta-haggkvist-farkas-bound-033793/tree/a5dce16ae724712e7fb01d1358c1cdc8ddffc559}{Manuscript and certificates}, 2026. \doi{10.5281/zenodo.25117229}.
+
+\bibitem{X} C.~Xiang.
+Improved out-degree density thresholds for the Caccetta--H\"aggkvist conjecture via exact-rational order-6 flag algebra certificates.
+\href{https://hexagonmath.org/2612.00396v1}{Hexagon 2612.00396v1}, 2026. \doi{10.5281/zenodo.24792731}.
+
+\bibitem{Z} ZDMW5147.
+\href{https://github.com/ZDMW5147/weighted-missing-pairs/tree/ded61d577c5a43492303aa4a4e542c11800e570d}{\emph{Weighted missing pairs and directed triangles}}.
+Preprint, 22 December 2026, Theorems A and B.
+\end{thebibliography}
+\end{document}
